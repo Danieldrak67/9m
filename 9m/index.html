@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9 meses contigo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose: #e8608a;
+  --rose-light: #f0a0c0;
+  --rose-pale: rgba(232,96,138,0.12);
+  --cream: #fff8f9;
+  --deep: #0d0010;
+  --mid: #1a0022;
+  --purple: #2a0040;
+  --text: #f5dde8;
+  --muted: #9b6880;
+  --gold: #e8c87a;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--deep);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── STARFIELD ── */
+#starfield{
+  position:fixed;top:0;left:0;
+  width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+
+/* ── MUSIC PLAYER ── */
+#player{
+  position:fixed;top:20px;right:20px;
+  z-index:100;
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.05);
+  border:0.5px solid rgba(255,150,200,0.25);
+  border-radius:40px;
+  padding:8px 16px 8px 10px;
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  transition:background 0.3s;
+  user-select:none;
+}
+#player:hover{background:rgba(255,150,200,0.1)}
+.player-icon{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--rose-pale);border:0.5px solid rgba(232,96,138,0.4);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background 0.3s;
+}
+#player.playing .player-icon{background:rgba(232,96,138,0.25)}
+.player-bars{display:flex;align-items:flex-end;gap:2px;height:16px}
+.bar{
+  width:2.5px;background:var(--rose-light);border-radius:2px;
+  transform-origin:bottom;
+}
+.bar:nth-child(1){height:6px}
+.bar:nth-child(2){height:10px}
+.bar:nth-child(3){height:14px}
+.bar:nth-child(4){height:8px}
+.bar:nth-child(5){height:12px}
+#player.playing .bar{animation:barDance 0.8s ease-in-out infinite alternate}
+#player.playing .bar:nth-child(1){animation-delay:0s}
+#player.playing .bar:nth-child(2){animation-delay:0.15s}
+#player.playing .bar:nth-child(3){animation-delay:0.3s}
+#player.playing .bar:nth-child(4){animation-delay:0.1s}
+#player.playing .bar:nth-child(5){animation-delay:0.25s}
+@keyframes barDance{
+  from{transform:scaleY(0.3)}
+  to{transform:scaleY(1)}
+}
+.player-label{
+  font-size:11px;color:var(--muted);letter-spacing:1.5px;
+  text-transform:uppercase;white-space:nowrap;
+}
+
+/* ── SECTIONS ── */
+.page{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;
+  align-items:center;
+}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:80px 24px 60px;
+  position:relative;
+}
+
+.hero-eyebrow{
+  font-size:10px;letter-spacing:6px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:32px;
+  opacity:0;animation:fadeUp 1s 0.3s forwards;
+}
+
+.moon-container{
+  position:relative;margin-bottom:40px;
+  opacity:0;animation:fadeUp 1.2s 0.5s forwards;
+}
+#moon{border-radius:50%;display:block}
+
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(64px,16vw,120px);
+  font-weight:300;
+  line-height:0.9;
+  letter-spacing:-2px;
+  margin-bottom:16px;
+  opacity:0;animation:fadeUp 1s 0.8s forwards;
+}
+.hero-title span{
+  display:block;font-style:italic;color:var(--rose-light);
+  font-size:clamp(32px,8vw,56px);font-weight:300;letter-spacing:4px;
+}
+
+.hero-sub{
+  font-size:clamp(11px,2.5vw,13px);
+  color:var(--muted);letter-spacing:4px;
+  text-transform:uppercase;margin-bottom:60px;
+  opacity:0;animation:fadeUp 1s 1.1s forwards;
+}
+
+.scroll-hint{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeUp 1s 1.6s forwards;
+  color:var(--muted);font-size:10px;letter-spacing:3px;text-transform:uppercase;
+}
+.scroll-line{
+  width:1px;height:40px;
+  background:linear-gradient(to bottom,transparent,var(--rose));
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{opacity:0.3;transform:scaleY(0.7)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ── ORBIT SECTION ── */
+.orbit-section{
+  width:100%;max-width:600px;
+  padding:80px 24px;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;
+}
+
+.section-label{
+  font-size:10px;letter-spacing:5px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:48px;
+}
+
+.orbit-wrap{
+  position:relative;
+  width:min(320px,80vw);
+  height:min(320px,80vw);
+  margin:0 auto 48px;
+}
+#orbit{width:100%;height:100%}
+.orbit-center-label{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+.onum{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(38px,10vw,56px);
+  color:#fff;line-height:1;
+}
+.olbl{
+  font-size:10px;color:var(--muted);
+  letter-spacing:3px;text-transform:uppercase;
+}
+
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;width:100%;
+  border:0.5px solid rgba(255,150,200,0.12);
+  border-radius:16px;overflow:hidden;
+}
+.stat{
+  padding:20px 12px;
+  background:rgba(255,255,255,0.02);
+  text-align:center;
+  border-right:0.5px solid rgba(255,150,200,0.1);
+  transition:background 0.3s;
+}
+.stat:last-child{border-right:none}
+.stat:hover{background:rgba(232,96,138,0.07)}
+.stat-n{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(24px,6vw,36px);
+  color:var(--rose-light);line-height:1;margin-bottom:4px;
+}
+.stat-l{
+  font-size:9px;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;
+}
+
+/* ── MOMENTS ── */
+.moments-section{
+  width:100%;max-width:600px;padding:40px 24px 80px;
+}
+
+.moments-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,7vw,42px);
+  font-weight:300;text-align:center;
+  margin-bottom:8px;
+}
+.moments-title em{color:var(--rose-light);font-style:italic}
+.moments-sub{
+  text-align:center;color:var(--muted);
+  font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;margin-bottom:48px;
+}
+
+.moment-list{display:flex;flex-direction:column;gap:1px}
+.moment-item{
+  display:grid;grid-template-columns:48px 1fr;
+  align-items:start;gap:20px;
+  padding:24px 20px;
+  background:rgba(255,255,255,0.02);
+  border-left:1px solid transparent;
+  transition:all 0.4s;
+  opacity:0;transform:translateX(-20px);
+}
+.moment-item.vis{opacity:1;transform:translateX(0)}
+.moment-item:hover{
+  background:rgba(232,96,138,0.05);
+  border-left-color:var(--rose);
+}
+.moment-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:rgba(232,96,138,0.1);
+  border:0.5px solid rgba(232,96,138,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+  transition:transform 0.3s;
+}
+.moment-item:hover .moment-icon{transform:scale(1.08) rotate(3deg)}
+.moment-body{}
+.moment-heading{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(16px,4vw,20px);font-weight:400;
+  margin-bottom:6px;color:#fff;
+}
+.moment-text{
+  font-size:clamp(12px,3vw,13px);
+  color:var(--muted);line-height:1.7;
+}
+
+/* ── LETTER ── */
+.letter-section{
+  width:100%;max-width:600px;padding:40px 24px 80px;
+}
+
+.letter-card{
+  background:rgba(255,255,255,0.025);
+  border:0.5px solid rgba(255,150,200,0.15);
+  border-radius:24px;padding:clamp(28px,7vw,52px);
+  position:relative;overflow:hidden;
+}
+.letter-card::before{
+  content:'';
+  position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,96,138,0.08),transparent 70%);
+  pointer-events:none;
+}
+.letter-card::after{
+  content:'';
+  position:absolute;bottom:-40px;left:-40px;
+  width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(138,60,200,0.06),transparent 70%);
+  pointer-events:none;
+}
+
+.letter-eyebrow{
+  font-size:9px;letter-spacing:5px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:28px;
+  display:flex;align-items:center;gap:12px;
+}
+.letter-eyebrow::after{
+  content:'';flex:1;height:0.5px;
+  background:rgba(255,150,200,0.2);
+}
+
+.letter-body{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(16px,4.5vw,20px);
+  font-weight:300;line-height:1.85;
+  color:rgba(245,221,232,0.9);
+  font-style:italic;
+  margin-bottom:32px;
+}
+.letter-body p{margin-bottom:16px}
+.letter-body p:last-child{margin-bottom:0}
+
+.letter-sign{
+  display:flex;align-items:center;gap:16px;
+  border-top:0.5px solid rgba(255,150,200,0.12);
+  padding-top:24px;
+}
+.letter-sign-mark{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,6vw,30px);
+  color:var(--rose-light);font-style:italic;
+}
+.letter-sign-sub{font-size:11px;color:var(--muted);letter-spacing:1.5px}
+
+/* ── FINAL ── */
+.final-section{
+  width:100%;max-width:600px;padding:20px 24px 100px;
+  text-align:center;
+}
+
+.final-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(36px,10vw,64px);
+  font-weight:300;font-style:italic;
+  color:var(--rose-light);
+  margin-bottom:16px;
+  opacity:0;
+}
+.final-title.vis{animation:fadeUp 1.2s forwards}
+
+.final-sub{
+  font-size:11px;color:var(--muted);
+  letter-spacing:4px;text-transform:uppercase;
+  margin-bottom:48px;
+  opacity:0;
+}
+.final-sub.vis{animation:fadeUp 1.2s 0.3s forwards}
+
+.finale-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;
+  border:0.5px solid rgba(232,96,138,0.5);
+  border-radius:60px;
+  padding:14px 36px;
+  color:var(--rose-light);
+  font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:300;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;
+  transition:all 0.3s;
+}
+.finale-btn:hover{
+  background:rgba(232,96,138,0.1);
+  border-color:rgba(232,96,138,0.8);
+  transform:scale(1.03);
+}
+.finale-btn:active{transform:scale(0.98)}
+
+/* ── CONFETTI ── */
+#conf{
+  position:fixed;top:0;left:0;
+  width:100%;height:100%;
+  pointer-events:none;z-index:200;
+  display:none;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── RESPONSIVE TWEAKS ── */
+@media(max-width:480px){
+  #player{padding:6px 12px 6px 8px;top:14px;right:14px}
+  .player-label{display:none}
+  .stats-row{grid-template-columns:repeat(3,1fr)}
+  .stat{padding:16px 8px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<!-- MUSIC -->
+<audio id="audio" loop preload="auto">
+  <source src="1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PLAYER BUTTON -->
+<div id="player" onclick="toggleMusic()" title="Reproducir música">
+  <div class="player-icon">
+    <div class="player-bars">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+  <span class="player-label" id="playerLabel">reproducir música</span>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">un pequeño universo · solo tuyo</div>
+
+    <div class="moon-container">
+      <canvas id="moon"></canvas>
+    </div>
+
+    <h1 class="hero-title">
+      9
+      <span>meses</span>
+    </h1>
+    <p class="hero-sub">contigo &nbsp;·&nbsp; contigo &nbsp;·&nbsp; contigo</p>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      descubre
+    </div>
+  </section>
+
+  <!-- ORBIT / STATS -->
+  <section class="orbit-section">
+    <div class="section-label">nuestro tiempo</div>
+
+    <div class="orbit-wrap">
+      <canvas id="orbit"></canvas>
+      <div class="orbit-center-label">
+        <div class="onum" id="daysNum">274</div>
+        <div class="olbl">días</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-n" id="hoursNum">6,576</div>
+        <div class="stat-l">horas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">∞</div>
+        <div class="stat-l">sonrisas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">1</div>
+        <div class="stat-l">tú</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOMENTS -->
+  <section class="moments-section">
+    <h2 class="moments-title">Lo que <em>más</em> quiero</h2>
+    <p class="moments-sub">de estar contigo</p>
+
+    <div class="moment-list">
+      <div class="moment-item">
+        <div class="moment-icon">🌙</div>
+        <div class="moment-body">
+          <div class="moment-heading">Tus noches</div>
+          <div class="moment-text">Cada vez que hablamos hasta tarde, sin darme cuenta ya son las 3am y no me importa. Contigo el tiempo hace trampa.</div>
+        </div>
+      </div>
+      <div class="moment-item">
+        <div class="moment-icon">🌸</div>
+        <div class="moment-body">
+          <div class="moment-heading">Tu risa</div>
+          <div class="moment-text">Hay un sonido que guardo en algún lugar del pecho que solo tú puedes hacer. Me hace querer que el momento no se acabe.</div>
+        </div>
+      </div>
+      <div class="moment-item">
+        <div class="moment-icon">🫧</div>
+        <div class="moment-body">
+          <div class="moment-heading">Tus silencios</div>
+          <div class="moment-text">Aprendí que no hace falta decir nada. A veces solo estar es suficiente, y contigo eso se siente completo.</div>
+        </div>
+      </div>
+      <div class="moment-item">
+        <div class="moment-icon">✨</div>
+        <div class="moment-body">
+          <div class="moment-heading">Cómo me haces sentir</div>
+          <div class="moment-text">Como si todo lo que soy estuviera bien. Como si no necesitara fingir nada. Eso es raro y hermoso al mismo tiempo.</div>
+        </div>
+      </div>
+      <div class="moment-item">
+        <div class="moment-icon">🌺</div>
+        <div class="moment-body">
+          <div class="moment-heading">Lo que construimos</div>
+          <div class="moment-text">Nueve meses de pequeñas cosas que se convirtieron en algo enorme. No lo planifiqué, simplemente pasó contigo.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LETTER -->
+  <section class="letter-section">
+    <div class="letter-card">
+      <div class="letter-eyebrow">para ti</div>
+      <div class="letter-body">
+        <p>No supe exactamente en qué momento pasó. Fue como cuando llueve despacio y de repente estás empapado sin haber visto venir la tormenta.</p>
+        <p>Estos nueve meses no son solo tiempo. Son conversaciones que no quise terminar, momentos que quise pausar, y una versión de mí que solo existe cuando estás cerca.</p>
+        <p>Gracias por quedarte. Por elegirme. Por hacer que cada día ordinario se sienta como algo que vale la pena recordar.</p>
+        <p>Quiero muchos más meses contigo. Muchos más años. Muchos más de todo.</p>
+      </div>
+      <div class="letter-sign">
+        <div class="letter-sign-mark">— tuyo, siempre</div>
+        <div>
+          <div style="font-size:18px">🤍</div>
+          <div class="letter-sign-sub">para siempre</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final-section">
+    <div class="final-title" id="finalTitle">Te amo más<br>cada día</div>
+    <p class="final-sub" id="finalSub">y eso no va a cambiar</p>
+    <button class="finale-btn" onclick="launchConfetti()">
+      <span>✦</span> celebrar juntos <span>✦</span>
+    </button>
+  </section>
+
+</div>
+
+<canvas id="conf"></canvas>
+
+<script>
+/* ── STARFIELD ── */
+const sf=document.getElementById('starfield');
+const sCtx=sf.getContext('2d');
+let SW,SH;
+const stars=[];
+function resizeSF(){SW=sf.width=window.innerWidth;SH=sf.height=window.innerHeight}
+resizeSF();window.addEventListener('resize',resizeSF);
+for(let i=0;i<300;i++)stars.push({
+  x:Math.random(),y:Math.random(),
+  r:Math.random()*1.6+0.2,
+  a:Math.random(),da:(Math.random()-0.5)*0.006,
+  speed:Math.random()*0.00006+0.00001
+});
+function animStars(){
+  sCtx.clearRect(0,0,SW,SH);
+  const colors=['rgba(255,200,230,','rgba(200,180,255,','rgba(255,240,200,'];
+  stars.forEach((s,i)=>{
+    s.y-=s.speed;if(s.y<0)s.y=1;
+    s.a+=s.da;if(s.a<0.05||s.a>1)s.da*=-1;
+    sCtx.beginPath();sCtx.arc(s.x*SW,s.y*SH,s.r,0,Math.PI*2);
+    sCtx.fillStyle=colors[i%3]+s.a+')';sCtx.fill();
+  });
+  requestAnimationFrame(animStars);
+}animStars();
+
+/* ── MOON ── */
+const moonC=document.getElementById('moon');
+const mCtx=moonC.getContext('2d');
+function sizeMoon(){
+  const s=Math.min(window.innerWidth*0.38,180);
+  moonC.width=moonC.height=s;
+}sizeMoon();
+window.addEventListener('resize',sizeMoon);
+let moonAngle=0;
+function drawMoon(){
+  const s=moonC.width,cx=s/2,cy=s/2,R=s*0.44;
+  mCtx.clearRect(0,0,s,s);
+  mCtx.beginPath();mCtx.arc(cx,cy,R,0,Math.PI*2);
+  mCtx.fillStyle='#180028';mCtx.fill();
+  for(let i=0;i<24;i++){
+    const a=(Math.PI*2/24)*i+moonAngle;
+    const r=R*0.72+Math.sin(a*4)*R*0.12;
+    const px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;
+    mCtx.beginPath();mCtx.arc(px,py,R*0.02,0,Math.PI*2);
+    mCtx.fillStyle='rgba(255,150,200,0.55)';mCtx.fill();
+  }
+  mCtx.beginPath();mCtx.arc(cx,cy,R,0,Math.PI*2);
+  const grd=mCtx.createRadialGradient(cx-R*0.25,cy-R*0.25,R*0.05,cx,cy,R);
+  grd.addColorStop(0,'rgba(255,200,230,0.6)');
+  grd.addColorStop(0.4,'rgba(180,80,150,0.25)');
+  grd.addColorStop(1,'rgba(20,0,40,0.9)');
+  mCtx.fillStyle=grd;mCtx.fill();
+  const heart=(hx,hy,sc)=>{
+    mCtx.save();mCtx.translate(hx,hy);mCtx.scale(sc,sc);
+    mCtx.beginPath();mCtx.moveTo(0,-4);
+    mCtx.bezierCurveTo(4,-8,9,-3,0,5);
+    mCtx.bezierCurveTo(-9,-3,-4,-8,0,-4);
+    mCtx.fillStyle='rgba(255,170,210,0.85)';mCtx.fill();
+    mCtx.restore();
+  };
+  const hs=R/60;
+  heart(cx,cy,hs*2.2);
+  heart(cx-R*0.35,cy+R*0.25,hs*1.1);
+  heart(cx+R*0.38,cy-R*0.28,hs*0.9);
+  heart(cx+R*0.18,cy+R*0.4,hs*0.7);
+  moonAngle+=0.005;
+  requestAnimationFrame(drawMoon);
+}drawMoon();
+
+/* ── ORBIT ── */
+const orbC=document.getElementById('orbit');
+const oCtx=orbC.getContext('2d');
+function sizeOrbit(){
+  const s=Math.min(window.innerWidth*0.75,320);
+  orbC.width=orbC.height=s;
+}sizeOrbit();
+window.addEventListener('resize',sizeOrbit);
+const planets=[
+  {rFrac:0.34,speed:0.009,size:10,color:'#ff85a2',label:'amor',ang:0},
+  {rFrac:0.27,speed:0.015,size:7,color:'#b880e8',label:'risas',ang:2.1},
+  {rFrac:0.41,speed:0.006,size:9,color:'#70b8e0',label:'sueños',ang:4.2},
+  {rFrac:0.22,speed:0.022,size:5,color:'#e8c87a',label:'tú',ang:1.0},
+];
+function drawOrbit(){
+  const s=orbC.width,cx=s/2,cy=s/2;
+  oCtx.clearRect(0,0,s,s);
+  planets.forEach(p=>{
+    p.ang+=p.speed;
+    const r=p.rFrac*s;
+    oCtx.beginPath();oCtx.arc(cx,cy,r,0,Math.PI*2);
+    oCtx.strokeStyle='rgba(255,150,200,0.08)';oCtx.lineWidth=0.5;oCtx.stroke();
+    const px=cx+Math.cos(p.ang)*r,py=cy+Math.sin(p.ang)*r;
+    oCtx.beginPath();oCtx.arc(px,py,p.size*(s/320),0,Math.PI*2);
+    oCtx.fillStyle=p.color;oCtx.fill();
+    oCtx.font=`${10*(s/320)}px Outfit`;
+    oCtx.fillStyle='rgba(255,200,220,0.65)';oCtx.textAlign='center';
+    oCtx.fillText(p.label,px,py-p.size*(s/320)-4*(s/320));
+  });
+  oCtx.beginPath();oCtx.arc(cx,cy,s*0.055,0,Math.PI*2);
+  oCtx.fillStyle='#2a0040';oCtx.fill();
+  oCtx.beginPath();oCtx.arc(cx,cy,s*0.04,0,Math.PI*2);
+  oCtx.fillStyle='#e8608a';oCtx.fill();
+  requestAnimationFrame(drawOrbit);
+}drawOrbit();
+
+/* ── INTERSECTION OBSERVER ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target)}
+  });
+},{threshold:0.15});
+document.querySelectorAll('.moment-item').forEach((el,i)=>{
+  el.style.transitionDelay=i*0.12+'s';obs.observe(el);
+});
+document.querySelectorAll('#finalTitle,#finalSub').forEach(el=>obs.observe(el));
+
+/* ── MUSIC ── */
+const audio=document.getElementById('audio');
+const playerEl=document.getElementById('player');
+const playerLabel=document.getElementById('playerLabel');
+let playing=false;
+function toggleMusic(){
+  if(playing){
+    audio.pause();
+    playerEl.classList.remove('playing');
+    playerLabel.textContent='reproducir música';
+  }else{
+    audio.play().catch(()=>{});
+    playerEl.classList.add('playing');
+    playerLabel.textContent='pausar música';
+  }
+  playing=!playing;
+}
+audio.addEventListener('play',()=>{playing=true;playerEl.classList.add('playing');playerLabel.textContent='pausar música'});
+audio.addEventListener('pause',()=>{playing=false;playerEl.classList.remove('playing');playerLabel.textContent='reproducir música'});
+
+/* ── CONFETTI ── */
+const conf=document.getElementById('conf');
+const cCtx=conf.getContext('2d');
+let sparks=[],confActive=false;
+function launchConfetti(){
+  conf.style.display='block';
+  conf.width=window.innerWidth;conf.height=window.innerHeight;
+  confActive=true;
+  const COLORS=['#ff85a2','#ffb3c6','#b880e8','#70b8e0','#ffd6e8','#e8c87a','#fff','#e8608a'];
+  const cx=conf.width/2,cy=conf.height*0.85;
+  for(let b=0;b<5;b++){
+    setTimeout(()=>{
+      for(let i=0;i<60;i++){
+        const ang=Math.random()*Math.PI*2;
+        const spd=4+Math.random()*8;
+        sparks.push({
+          x:cx+(Math.random()-0.5)*60,y:cy,
+          vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-6,
+          life:1,decay:0.01+Math.random()*0.012,
+          color:COLORS[Math.floor(Math.random()*COLORS.length)],
+          w:4+Math.random()*6,h:3+Math.random()*4,
+          rot:Math.random()*Math.PI*2,rotV:(Math.random()-0.5)*0.25,
+          shape:Math.random()>0.4?'rect':'circle'
+        });
+      }
+    },b*200);
+  }
+  animConf();
+  setTimeout(()=>{confActive=false;setTimeout(()=>{conf.style.display='none';sparks=[]},2000)},3000);
+}
+function animConf(){
+  cCtx.clearRect(0,0,conf.width,conf.height);
+  sparks=sparks.filter(s=>s.life>0.01);
+  sparks.forEach(s=>{
+    s.x+=s.vx;s.y+=s.vy;s.vy+=0.18;
+    s.vx*=0.99;s.life-=s.decay;s.rot+=s.rotV;
+    cCtx.save();cCtx.globalAlpha=Math.min(s.life*2,1);
+    cCtx.translate(s.x,s.y);cCtx.rotate(s.rot);
+    cCtx.fillStyle=s.color;
+    if(s.shape==='circle'){
+      cCtx.beginPath();cCtx.arc(0,0,s.w/2,0,Math.PI*2);cCtx.fill();
+    }else{
+      cCtx.fillRect(-s.w/2,-s.h/2,s.w,s.h);
+    }
+    cCtx.restore();
+  });
+  if(confActive||sparks.length>0)requestAnimationFrame(animConf);
+}
+</script>
+</body>
+</html>
